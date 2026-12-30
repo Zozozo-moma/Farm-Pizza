@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ферма-Пиццерия</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8f4dc;display:grid;place-items:center;min-height:100vh;font: bold 18px system-ui;color:#36533a}canvas{width:min(960px,100vw);height:auto;border:5px solid #fff;border-radius:18px;box-shadow:0 12px 35px #718c5570;touch-action:none}
+</style><canvas id="game" width="960" height="640"></canvas>
+<script>
+const c=document.querySelector('canvas'),x=c.getContext('2d'),keys={};let px=480,py=470,coins=0,tom=0,piz=0,order=0,target=3,t=0;
+onkeydown=e=>{keys[e.key.toLowerCase()]=1};onkeyup=e=>keys[e.key.toLowerCase()]=0;
+const rect=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)},circle=(a,b,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()},shadow=(a,b,w,h)=>{x.fillStyle='#426b3440';x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fill()};
+function draw(){
+ t++;rect(0,0,960,640,'#9be36b');for(let i=0;i<960;i+=48)for(let j=0;j<640;j+=48){circle(i+((j*7)%29),j+((i*3)%23),2,'#83d75c')}
+ rect(0,505,960,135,'#f4d8b8');rect(0,530,960,12,'#e7c39e');for(let i=0;i<960;i+=70)rect(i,570,40,5,'#e7c39e');
+ rect(20,18,280,190,'#9a7048');rect(30,28,260,170,'#6d9d4c');for(let i=0;i<5;i++)for(let j=0;j<3;j++){let a=55+i*48,b=55+j*45;shadow(a,b+15,22,10);circle(a,b,24,'#3f9e48');circle(a-9,b-8,13,'#58bd50');for(let k=0;k<2;k++)circle(a+(k*15-8),b+4,7,'#e94d4d')}
+ shadow(480,350,120,26);rect(365,270,230,90,'#aaaeb3');rect(355,260,250,24,'#d1d4d8');circle(480,310,40,'#333');circle(480,310,29,'#171717');circle(480,310,20,'#f4a45e');
+ shadow(800,390,110,24);rect(690,320,220,85,'#7fe0c3');rect(680,305,240,28,'#5ac9ad');rect(785,280,75,35,'#d5e8df');rect(800,286,40,20,'#424d50');circle(820,296,5,'#e6d65c');
+ for(let i=0;i<13;i++){rect(35+i*70,610,8,22,'#b68b5c');rect(35+i*70,606,38,7,'#f5e6ca')}rect(20,600,920,8,'#d8b78a');
+ let dx=(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0),dy=(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0);if(dx||dy){let n=Math.hypot(dx,dy);px+=dx/n*3;py+=dy/n*3}
+ px=Math.max(15,Math.min(945,px));py=Math.max(35,Math.min(590,py));
+ if(Math.hypot(px-150,py-130)<90&&tom<3&&piz===0){tom=Math.min(3,tom+1);setTimeout(()=>{},0)}
+ if(Math.hypot(px-480,py-310)<85&&tom>0){piz=Math.min(3,piz+tom);tom=0}
+ if(Math.hypot(px-800,py-360)<100&&piz>0){coins+=piz*10;order+=piz;piz=0;if(order>=target){coins+=100;order=0;target=2+Math.floor(Math.random()*4)}}
+ shadow(px,py+20,19,9);rect(px-12,py-7,24,28,'#4289e8');circle(px,py-17,12,'#fff');rect(px-13,py+18+(dx||dy?Math.sin(t*.5)*4:0),9,15,'#48627c');rect(px+4,py+18-(dx||dy?Math.sin(t*.5)*4:0),9,15,'#48627c');
+ for(let i=0;i<tom;i++)circle(px,py-43-i*14+Math.sin(t*.08)*2,7,'#e94d4d');for(let i=0;i<piz;i++){circle(px,py-43-i*14+Math.sin(t*.08)*2,9,'#e9b65c');circle(px,py-43-i*14+Math.sin(t*.08)*2,5,'#e95c43')}
+ rect(18,15,250,48,'#ffffffdd');x.fillStyle='#36533a';x.fillText('🪙 '+coins+'     Lvl 1',32,46);rect(355,15,250,48,'#ffffffdd');x.fillStyle='#36533a';x.fillText('Пицца '+order+'/'+target,385,46);
+ x.fillStyle='#36533a';x.font='bold 15px system-ui';x.fillText('Грядка: томаты  •  Кухня: готовь  •  Касса: продавай',250,630);x.font='bold 18px system-ui';
+ requestAnimationFrame(draw)
+}draw();
+</script></html>
